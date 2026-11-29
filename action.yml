@@ -17,11 +17,15 @@ inputs:
   gpg-signing-password:
     description: 'The password of the private GPG key'
     required: true
-  sonatype-username:
-    description: 'The username to connect to the Sonatype Nexus (e.g. OSSRH for Maven Central)'
+  maven-central-username:
+    description: |
+      The username part of the user token to publish to the Maven Central Portal.
+      See https://central.sonatype.org/publish/generate-portal-token/'
     required: true
-  sonatype-password:
-    description: 'The password to connect to the Sonatype Nexus (e.g. OSSRH for Maven Central)'
+  maven-central-password:
+    description: |
+      The password part of the user token to publish to the Maven Central Portal.
+      See https://central.sonatype.org/publish/generate-portal-token/'
     required: true
   changelog-commit-username:
     description: 'The git user.name for the change log commit author'
@@ -51,7 +55,7 @@ runs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build and publish to OSS Sonatype and then Maven Central
+      - name: Build and publish to Maven Central
         env:
           # To avoid API limits during GitHub changelog generation
           GITHUB_TOKEN: ${{ inputs.github-token }}
@@ -69,12 +73,12 @@ runs:
           # Sonatype credentials
           # 1. Properties expected by the gradle-nexus-publish-plugin
           # https://github.com/gradle-nexus/publish-plugin#publishing-to-maven-central-via-sonatype-ossrh
-          ORG_GRADLE_PROJECT_sonatypeUsername: ${{ inputs.sonatype-username }}
-          ORG_GRADLE_PROJECT_sonatypePassword: ${{ inputs.sonatype-password }}
+          ORG_GRADLE_PROJECT_sonatypeUsername: ${{ inputs.maven-central-username }}
+          ORG_GRADLE_PROJECT_sonatypePassword: ${{ inputs.maven-central-password }}
           # 2. Properties expected by the gradle-maven-publish-plugin
           # https://vanniktech.github.io/gradle-maven-publish-plugin/central/#__tabbed_5_2
-          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ inputs.sonatype-username }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ inputs.sonatype-password }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ inputs.maven-central-username }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ inputs.maven-central-password }}
         shell: bash
         # There are issues with the configuration cache when publishing, hence the --no-configuration-cache argument.
         # See https://scans.gradle.com/s/ur3xe6d353a2e for an example release build failure due to this.
